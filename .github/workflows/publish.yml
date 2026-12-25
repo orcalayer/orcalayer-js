@@ -1,0 +1,26 @@
+# npm Trusted Publishing: no token anywhere, npm trusts this repository and this file name.
+# Release: raise the version in package.json and src/version.ts, add it to CHANGELOG.md, push, then push the tag v<version>.
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@^11.15.0
+      - run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      # typecheck, build and tests run in prepublishOnly
+      - run: npm publish
