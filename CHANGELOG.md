@@ -5,6 +5,14 @@
 - `backtestBatch(addresses, params)` (Premium): up to 50 wallets in one call. A summary over the whole period per wallet, by category too, and what the same stake on every resolved position would have made.
 - `backtest(address, params)` (Premium): the resolved positions of one wallet, page by page.
 
+### API correction, 25 December 2026
+
+This package had no method for these two calls before 0.2.0, so this concerns answers requested directly from the API.
+Until 25 December the API's `/whale/{address}/backtest` showed some positions on the wrong side, with the result and the sign of the P&L
+reversed, mostly positions last traded between October 2024 and May 2026. In `/whale/{address}/history`, `current_pnl` had the wrong sign for
+positions the wallet had sold. Both are fixed on the server. If you saved answers from before 17:00 UTC that day, request them again. Which fields
+changed: https://orcalayer.com/docs/api#backtest-correction
+
 ## 0.1.1
 
 Published from GitHub Actions, so npm shows which commit and workflow built it (provenance). No changes in the code.
