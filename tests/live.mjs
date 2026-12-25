@@ -26,6 +26,10 @@ test("Premium methods", { skip: !KEY }, async () => {
   const c = (await ol.priceChance({ type: "at_time", level: Math.round(price), deadline: `${day}T17:00:00Z` })).data.chance;
   assert.ok(c > 0.2 && c < 0.8);
   assert.ok((await ol.levelHits({ limit: 5 })).hits.length > 0);
+  const bt = await ol.backtestBatch([W, "0x" + "0".repeat(39) + "a"], { includePositions: true, positionsLimit: 3 });
+  assert.deepEqual(bt.results.map((r) => r.status), ["ok", "not_found"]);
+  const page = await ol.backtest(W, { limit: 3 });
+  assert.deepEqual(page.positions, bt.results[0].positions);
   const setup = { asset: "BTC", side: "long", target: Math.round(price * 1.02), stop: Math.round(price * 0.98) };
   const o = (await ol.targetVsStop(setup)).data.calibrated;
   assert.ok(Math.abs(o.target_first + o.stop_first + o.neither - 1) < 1e-3);

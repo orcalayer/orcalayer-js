@@ -1,5 +1,6 @@
 import { APIError, AuthenticationError, OrcaLayerError, PremiumRequiredError, RateLimitError, ServerError, WalletComputingError } from "./errors.js";
 import type {
+  BacktestBatchParams, BacktestBatchResponse, BacktestParams, WhaleBacktest,
   LeaderboardParams, LeaderboardResponse, LevelHitsParams, LevelHitsResponse, MarketDetail, MarketSearchResponse, MarketsParams, MyTradesParams, MyTradesResponse, PriceChanceParams,
   PriceChanceResponse, PriceGapHistory, PriceGapHistoryParams, PriceLevelsParams, PriceLevelsResponse, RequestOptions, TargetVsStopParams, TargetVsStopResponse, TrackedTradeResponse,
   TrackTradeParams, TradeStatsResponse, WalletOverview, WalletOverviewParams, WalletPositions, WalletPositionsParams, WalletYear, WalletYearParams, WhaleAlertsParams, WhaleAlertsResponse,
@@ -241,6 +242,25 @@ export class OrcaLayer {
   async whaleAlerts(params: WhaleAlertsParams = {}): Promise<WhaleAlertsResponse> {
     const { minutes = 10, wallet, marketId, minUsd = 10, smartOnly = true, limit = 50, category, ...o } = params;
     return this.#get("whale-alerts", { minutes, wallet, market_id: marketId, min_usd: minUsd, smart_only: smartOnly, limit, category }, { ...o, premiumOnly: true });
+  }
+
+  /** A wallet's resolved positions, newest first (Premium). `summary` covers the returned page; for whole wallets use {@link backtestBatch}. */
+  async backtest(address: string, params: BacktestParams = {}): Promise<WhaleBacktest> {
+    const { limit = 500, offset = 0, since, until, slugPrefix, ...o } = params;
+    return this.#get(`whale/${seg(address)}/backtest`, { limit, offset, since, until, slug_prefix: slugPrefix }, { ...o, premiumOnly: true });
+  }
+
+  /**
+   * The backtest of up to 50 wallets in one call (Premium). Per wallet: `summary` over the whole period, by category too, and `copy`, what the same stake on
+   * every resolved position would have made, bought at the wallet's average entry price plus `slippageCents` and held until the market resolved.
+   * Check `status`: "computing" is a very large wallet, repeat the call after `retry_after_seconds`. Each wallet counts as one request of the daily limit.
+   * One call can take half a minute, so it may take 90 s here. Not retried. Past results, not a promise of profit.
+   */
+  async backtestBatch(addresses: readonly string[], params: BacktestBatchParams = {}): Promise<BacktestBatchResponse> {
+    const { since, until, slugPrefix, stakeUsd = 100, slippageCents = 1, includePositions = false, positionsLimit = 100, timeoutMs = Math.max(this.timeoutMs, 90_000), signal } = params;
+    return this.#write("POST", "whales/backtest/batch", {
+      addresses, since, until, slug_prefix: slugPrefix, stake_usd: stakeUsd, slippage_cents: slippageCents, include_positions: includePositions, positions_limit: positionsLimit,
+    }, { signal, timeoutMs });
   }
 
   /** Every open Bitcoin / Ethereum price level on Polymarket next to the chance implied by options (Premium). */

@@ -17,6 +17,10 @@ export type MarketTeamWallet = S["MarketTeamWallet"];
 export type MarketTeamWalletNet = S["MarketTeamWalletNet"];
 export type WhaleAlertsResponse = S["WhaleAlertsResponse"];
 export type WhaleAlert = S["WhaleAlert"];
+export type WhaleBacktest = S["WhaleBacktest"];
+export type BacktestPosition = S["BacktestPosition"];
+export type BacktestBatchResponse = S["BacktestBatchResponse"];
+export type BacktestBatchWallet = S["BacktestBatchWallet"];
 export type PriceLevelsResponse = S["PriceLevelsResponse"];
 export type PriceLevel = S["PriceLevel"];
 export type PriceGapHistory = S["PriceGapHistory"];
@@ -42,6 +46,30 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Limit for one HTTP request, milliseconds. Default: the client's `timeoutMs`. */
   timeoutMs?: number;
+}
+
+/** Which positions: by the wallet's last trade in the market, "YYYY-MM-DD" in UTC, and by the start of the market's slug ("mlb-"). */
+export interface BacktestFilter {
+  since?: string;
+  until?: string;
+  slugPrefix?: string;
+}
+
+export interface BacktestParams extends BacktestFilter, RequestOptions {
+  /** 1 to 1000, default 500 */
+  limit?: number;
+  offset?: number;
+}
+
+export interface BacktestBatchParams extends BacktestFilter, RequestOptions {
+  /** The stake on every position, USD. Default 100 */
+  stakeUsd?: number;
+  /** Added to the wallet's average entry price, 0 to 10. Default 1 */
+  slippageCents?: number;
+  /** The positions too, newest first. Default false */
+  includePositions?: boolean;
+  /** Positions per wallet, 1 to 500. Default 100 */
+  positionsLimit?: number;
 }
 
 export interface LeaderboardParams extends RequestOptions {

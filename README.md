@@ -56,6 +56,8 @@ On Cloudflare Workers pass it from the bindings: `new OrcaLayer({ apiKey: env.OR
 | `markets({ q, category, minVolume, ... })` | Market search by text, slug or Polymarket URL | Public |
 | `market(id)` | One market: prices, Smart Money on each side, the largest holders | Public |
 | `whaleAlerts({ minutes, minUsd, ... })` | Recent trades by Smart Money wallets | Premium |
+| `backtestBatch(addresses, { stakeUsd, ... })` | Resolved positions of up to 50 wallets in one call: totals by category and the result of copying them at an equal stake | Premium |
+| `backtest(address, { since, until, ... })` | One wallet's resolved positions, page by page | Premium |
 | `priceLevels({ asset, ladder, direction, sizeUsd, day })` | Bitcoin / Ethereum price levels: Polymarket next to options, the usual gap, the fill at your size | Premium |
 | `priceGapHistory(marketId, { days })` | Polymarket, options and the gap hour by hour, 30 days | Premium |
 | `priceChance({ type, deadline, asset, ... })` | Our own chance for one price question by Kalshi's or Polymarket's rules | Premium |
@@ -85,7 +87,7 @@ Without a key: 200 requests a minute per IP, and 300 wallet requests a day. With
 
 | Option | Default | |
 |---|---|---|
-| `timeoutMs` | 30000 | Limit for one request (60000 for `walletYear`) |
+| `timeoutMs` | 30000 | Limit for one request (60000 for `walletYear`, 90000 for `backtestBatch`) |
 | `maxTotalMs` | none | Limit for one call with its waiting: a wait that would pass it throws instead |
 | `maxRetries` | 3 | Retries on 429 |
 | `retryOnRateLimit` | true | `false` throws `RateLimitError` at once |

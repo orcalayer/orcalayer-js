@@ -186,3 +186,16 @@ test("one version everywhere", async () => {
   await ol.markets();
   assert.equal(calls[0].headers["User-Agent"], `orcalayer-js/${VERSION} my-bot/1`);
 });
+
+test("backtestBatch: the body in the API's names, never retried; backtest: a Premium GET", async () => {
+  const { ol, calls } = client([res(200, { results: [] }), res(429, { error: "Not enough requests left today for this batch" }, { "Retry-After": "5" }), res(200, { positions: [] })], { apiKey: KEY });
+  await ol.backtestBatch(["0xa", "0xb"], { since: "2026-06-01", slugPrefix: "mlb-", stakeUsd: 25, includePositions: true });
+  assert.equal(calls[0].method, "POST");
+  assert.ok(calls[0].url.endsWith("/api/public/v1/whales/backtest/batch"));
+  assert.deepEqual(JSON.parse(calls[0].body), { addresses: ["0xa", "0xb"], since: "2026-06-01", slug_prefix: "mlb-", stake_usd: 25, slippage_cents: 1, include_positions: true, positions_limit: 100 });
+  await assert.rejects(ol.backtestBatch(["0xa"]), (e) => e instanceof RateLimitError && e.retryAfter === 5 && /Not enough/.test(e.message));
+  assert.equal(calls.length, 2);
+  await ol.backtest("0xa", { limit: 10, slugPrefix: "nba-" });
+  assert.ok(calls[2].url.endsWith("/api/public/v1/whale/0xa/backtest?limit=10&offset=0&slug_prefix=nba-"), calls[2].url);
+  await assert.rejects(client([]).ol.backtestBatch(["0xa"]), PremiumRequiredError);
+});

@@ -3,6 +3,102 @@ export type paths = Record<string, never>;
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        BacktestBatchResponse: {
+            /** @description In the order of the request, repeated addresses once */
+            results: components["schemas"]["BacktestBatchWallet"][];
+            wallets: number;
+            /** @description Counted against the daily limit */
+            requests_counted: number;
+            since: string | null;
+            until: string | null;
+            slug_prefix: string | null;
+            stake_usd: number;
+            slippage_cents: number;
+            /** @description What copy and summary do and do not include */
+            assumptions: string[];
+        };
+        BacktestBatchWallet: {
+            address: string;
+            name: string | null;
+            /**
+             * @description computing = a very large wallet, repeat the call after retry_after_seconds; the other fields come only with ok
+             * @enum {string}
+             */
+            status: "ok" | "not_found" | "computing" | "error";
+            /** @description Over the whole selected period */
+            summary?: {
+                /** @description Positions held when the market closed */
+                total: number;
+                resolved: number;
+                wins: number;
+                losses: number;
+                /** @description Percent of resolved positions */
+                win_rate: number;
+                /** @description USD, after exchange fees */
+                total_pnl: number;
+                by_category: {
+                    category: string;
+                    /** @description Positions held when the market closed */
+                    total: number;
+                    resolved: number;
+                    wins: number;
+                    losses: number;
+                    /** @description Percent of resolved positions */
+                    win_rate: number;
+                    /** @description USD, after exchange fees */
+                    total_pnl: number;
+                }[];
+            };
+            /** @description false when total_pnl may miss a part of the result, see pnl_incomplete_reasons */
+            pnl_complete?: boolean;
+            /** @description negrisk_conversions, conversions_not_checked */
+            pnl_incomplete_reasons?: string[];
+            /** @description false when some markets were traded before 28 April 2026, when the exchange took its fee in shares that our data does not have */
+            fees_complete?: boolean;
+            /** @description The same stake on every resolved position, held until the market resolved; before exchange fees */
+            copy?: {
+                positions: number;
+                /** @description Positions without an entry price, at 100 cents or more after slippage, or without a result */
+                skipped: number;
+                staked_usd: number;
+                pnl_usd: number;
+                roi_pct: number | null;
+                /** @description Largest fall from a peak, by day of resolution */
+                max_drawdown_usd: number;
+            };
+            /** @description Only with include_positions, newest first */
+            positions?: components["schemas"]["BacktestPosition"][];
+            retry_after_seconds?: number;
+            error?: string;
+        };
+        BacktestPosition: {
+            market_id: string;
+            condition_id: string | null;
+            question: string | null;
+            /** @enum {string} */
+            side: "YES" | "NO";
+            /** @description Average price of the wallet's buys, 0 to 1 */
+            avg_entry_price: number;
+            /** @description Shares held when the market closed */
+            net_tokens: number;
+            /** @description USD still invested in them; negative when the wallet had already taken out more than it put in */
+            net_cost: number;
+            /** @description USD, after exchange fees; null when the market has no final price */
+            pnl: number | null;
+            /** @description null when there is no final result */
+            won: boolean | null;
+            /** @enum {string} */
+            winning_side: "YES" | "NO" | "PENDING";
+            category: string;
+            /** @description An outcome of a multi-outcome event */
+            is_negrisk: boolean;
+            /** @description Last update of our market record, not the exact resolution time */
+            resolved_at: string;
+            last_trade_ts: number;
+            slug: string | null;
+            first_trade_ts: number;
+            end_date: string;
+        };
         LeaderboardResponse: {
             whales: components["schemas"]["LeaderboardWallet"][];
             total: number;
@@ -1040,6 +1136,28 @@ export interface components {
                 min_usd: number;
                 smart_only: boolean;
             };
+        };
+        WhaleBacktest: {
+            wallet: string;
+            positions: components["schemas"]["BacktestPosition"][];
+            /** @description Over the returned page only */
+            summary: {
+                /** @description Positions held when the market closed */
+                total: number;
+                resolved: number;
+                wins: number;
+                losses: number;
+                /** @description Percent of resolved positions */
+                win_rate: number;
+                /** @description USD, after exchange fees */
+                total_pnl: number;
+            };
+            offset: number;
+            limit: number;
+            has_more: boolean;
+            since: string | null;
+            until: string | null;
+            slug_prefix: string | null;
         };
     };
     responses: never;
