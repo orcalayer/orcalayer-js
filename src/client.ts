@@ -1,6 +1,6 @@
 import { APIError, AuthenticationError, OrcaLayerError, PremiumRequiredError, RateLimitError, ServerError, WalletComputingError } from "./errors.js";
 import type {
-  BacktestBatchParams, BacktestBatchResponse, BacktestParams, KeyUsage, UsageParams, WalletChangesParams, WalletChangesResponse, WhaleBacktest,
+  BacktestBatchParams, BacktestBatchResponse, BacktestParams, CopyCalculator, CopyCalculatorParams, KeyUsage, UsageParams, WalletChangesParams, WalletChangesResponse, WhaleBacktest,
   LeaderboardParams, LeaderboardResponse, LevelHitsParams, LevelHitsResponse, MarketDetail, MarketSearchResponse, MarketsParams, MyTradesParams, MyTradesResponse, PriceChanceParams,
   PriceChanceResponse, PriceGapHistory, PriceGapHistoryParams, PriceLevelsParams, PriceLevelsResponse, RequestOptions, TargetVsStopParams, TargetVsStopResponse, TrackedTradeResponse,
   TrackTradeParams, TradeStatsResponse, WalletOverview, WalletOverviewParams, WalletPositions, WalletPositionsParams, WalletYear, WalletYearParams, WhaleAlertsParams, WhaleAlertsResponse,
@@ -167,7 +167,8 @@ export class OrcaLayer {
         await wait(1, new ServerError(502, text));
       } else if (status === 401 || status === 403) {
         if (premiumOnly || !auth) {
-          throw new AuthenticationError(status, detail(text), premiumOnly ? "" : "Note: this endpoint also works without an API key (anonymous access, lower limits).");
+          const needsKey = status === 403 && !this.#apiKey; // free for everyone, this setting of it is not
+          throw new AuthenticationError(status, detail(text), premiumOnly || needsKey ? "" : "Note: this endpoint also works without an API key (anonymous access, lower limits).", !needsKey);
         }
         auth = false;
         if (!this.#keyRejected) {
@@ -223,6 +224,19 @@ export class OrcaLayer {
   walletPositions(address: string, params: WalletPositionsParams = {}): Promise<WalletPositions> {
     const { limit = 200, offset = 0, ...o } = params;
     return this.#get(`wallet/${seg(address)}/positions`, { limit, offset }, o);
+  }
+
+  /**
+   * What a budget would have become copying this wallet: one bet of a fixed size per market, on the first side it bought, out when it sold the same share or at
+   * settlement, the taker fee included. Without a key: the last 90 days, 20 new wallets an hour. With a Premium key: since 2026-06-03, and the settings marked
+   * Premium. Read `status` first: only "ok" has `result`, `own`, `ways` and `chart`. Past results do not predict the next period.
+   */
+  copyCalculator(address: string, params: CopyCalculatorParams = {}): Promise<CopyCalculator> {
+    const { budget = 1000, bet = 50, since, until, way = "bot", category, capCents = 2, priceMin, priceMax, minUsd, rows, ...o } = params;
+    return this.#get(`wallet/${seg(address)}/copy-calculator`, {
+      budget, bet, from: since, to: until, way, category: typeof category === "string" ? category : category?.join(","), cap: capCents === 2 ? undefined : capCents,
+      price_min: priceMin, price_max: priceMax, min_usd: minUsd, rows: rows || undefined,
+    }, o);
   }
 
   /** Search or browse markets. */

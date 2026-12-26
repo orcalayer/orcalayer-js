@@ -20,6 +20,10 @@ export type WhaleAlert = S["WhaleAlert"];
 export type WalletChangesResponse = S["WalletChangesResponse"];
 export type WalletChange = S["WalletChange"];
 export type WalletChangeTrade = S["WalletChangeTrade"];
+export type CopyCalculator = S["CopyCalculator"];
+export type CopyResult = S["CopyResult"];
+export type CopyWay = S["CopyWay"];
+export type CopyBet = S["CopyBet"];
 export type KeyUsage = S["KeyUsage"];
 export type KeyUsageError = S["KeyUsageError"];
 export type KeyUsageRequest = S["KeyUsageRequest"];
@@ -76,6 +80,29 @@ export interface WalletChangesParams extends RequestOptions {
   minUsd?: number;
   /** false: only which wallets changed. Default true */
   trades?: boolean;
+}
+
+export interface CopyCalculatorParams extends RequestOptions {
+  /** Money at the start, USD. Default 1000 */
+  budget?: number;
+  /** The same bet in every market, USD; it does not grow with the profit. Default 50 */
+  bet?: number;
+  /** "YYYY-MM-DD" in UTC. Default: 90 days ago; earlier, from 2026-06-03: Premium */
+  since?: string;
+  until?: string;
+  /** "bot" = 5 seconds behind the wallet (10 during a game), "hand" = 1 minute, "later5", "later30". Default "bot" */
+  way?: "bot" | "hand" | "later5" | "later30";
+  /** For example "ESPORTS" or ["SPORTS", "CRYPTO"] */
+  category?: string | readonly string[];
+  /** Dearer than the wallet's price by more than this is not bought, cents. Default 2; anything else: Premium */
+  capCents?: number;
+  /** The wallet's entry price, cents (Premium) */
+  priceMin?: number;
+  priceMax?: number;
+  /** Only bets the wallet put at least this much into, USD (Premium) */
+  minUsd?: number;
+  /** Also return every bet with what happened to it (Premium) */
+  rows?: boolean;
 }
 
 export interface UsageParams extends RequestOptions {

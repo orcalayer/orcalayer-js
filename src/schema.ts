@@ -99,6 +99,119 @@ export interface components {
             first_trade_ts: number;
             end_date: string;
         };
+        CopyBet: {
+            market_id: string;
+            question: string | null;
+            slug: string | null;
+            /** @enum {string} */
+            side: "token1" | "token2";
+            /** @description The wallet's first buy, Unix time */
+            time: number;
+            wallet_price: number;
+            /** @description null when nobody traded */
+            your_price: number | null;
+            /** @enum {string} */
+            status: "bought" | "too_dear" | "too_cheap" | "no_trade" | "too_late" | "no_money";
+            /** @description null when not bought or nothing is sold yet */
+            pnl: number | null;
+            /** @description Unix time */
+            closed: number | null;
+        };
+        CopyCalculator: {
+            wallet: string;
+            /** @description First day, UTC */
+            from: string;
+            to: string;
+            /** @description Complete data starts here */
+            earliest: string;
+            /** @description Days before today without a key */
+            free_days: number;
+            budget: number;
+            /** @description USD per market, always the same */
+            bet: number;
+            /** @enum {string} */
+            way: "bot" | "hand" | "later5" | "later30";
+            /** @description Dearer than the wallet's price by more than this: not bought */
+            cap_cents: number;
+            /** @description null = all of them */
+            category: string[] | null;
+            /**
+             * @description ok = there is a result. few = under `needed` settled bets, maker = a market maker, many and too_many = more trades or bets than we count, busy = ask again in a minute; then result, own, ways and chart are absent
+             * @enum {string}
+             */
+            status: "ok" | "few" | "maker" | "many" | "too_many" | "busy";
+            /** @description Markets the wallet bought in for the first time in the period, after your filters */
+            bets_opened?: number;
+            settled?: number;
+            needed?: number;
+            /** @description The same without your filters */
+            all_opened?: number;
+            /** @description Categories with 10 bets or more */
+            categories?: {
+                code: string;
+                bets: number;
+            }[];
+            /** @description Your money */
+            result?: components["schemas"]["CopyResult"];
+            /** @description The same bets at the wallet's own price, without delay */
+            own?: components["schemas"]["CopyResult"];
+            /** @description own.pnl - result.pnl, USD */
+            late_cost?: number;
+            /** @description The same settings for each way to copy */
+            ways?: components["schemas"]["CopyWay"][];
+            /** @description [[day, your money, the same bets at the wallet's price], ...] */
+            chart?: unknown;
+            /** @description Only with rows = true and a Premium key, oldest first */
+            rows?: components["schemas"]["CopyBet"][];
+            /** @description Bets left out: combos and markets not in our index */
+            unknown_markets?: number;
+            /** @description Unix time; the wallet's bets are read again after an hour */
+            counted_at?: number;
+            note: string;
+        };
+        CopyResult: {
+            /** @description USD after fees: finished bets and what was already sold of the open ones */
+            pnl: number;
+            /** @description pnl to the budget, % */
+            pct: number;
+            /** @description budget + pnl */
+            end: number;
+            /** @description The wallet's bets */
+            seen: number;
+            bought: number;
+            /** @description Bought and finished */
+            bets: number;
+            /** @description Finished with a profit */
+            won: number;
+            too_dear: number;
+            /** @description Under 2 cents, or under half of the wallet's price */
+            too_cheap: number;
+            /** @description Nobody traded for 6 hours */
+            no_trade: number;
+            /** @description The round was over */
+            too_late: number;
+            /** @description The budget was busy */
+            no_money: number;
+            open: number;
+            /** @description Put into the bets still open */
+            open_usd: number;
+            most_in_play: number;
+            /** @description One standard deviation of luck alone, USD */
+            swing: number;
+        };
+        CopyWay: {
+            /** @enum {string} */
+            way: "bot" | "hand" | "later5" | "later30";
+            /** @description Behind the wallet; the bot is 10 s behind during a game */
+            seconds: number;
+            pnl: number;
+            pct: number;
+            bought: number;
+            seen: number;
+            bets: number;
+            won: number;
+            too_late: number;
+        };
         KeyUsage: {
             plan: string;
             today: {

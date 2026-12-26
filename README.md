@@ -55,6 +55,7 @@ On Cloudflare Workers pass it from the bindings: `new OrcaLayer({ apiKey: env.OR
 | `walletPositions(address)` | Open positions, all in one answer | Public |
 | `markets({ q, category, minVolume, ... })` | Market search by text, slug or Polymarket URL | Public |
 | `market(id)` | One market: prices, Smart Money on each side, the largest holders | Public |
+| `copyCalculator(address, { budget, bet, ... })` | What a budget would have become copying a wallet with a fixed bet, fees included: the last 90 days; with a Premium key since June 2026, with every bet | Public |
 | `whaleAlerts({ minutes, minUsd, ... })` | Recent trades by Smart Money wallets | Premium |
 | `walletChanges(wallets, { cursor })` | What up to 500 wallets traded since your last call, in one request | Premium |
 | `backtestBatch(addresses, { stakeUsd, ... })` | Resolved positions of up to 50 wallets in one call: totals by category and the result of copying them at an equal stake | Premium |

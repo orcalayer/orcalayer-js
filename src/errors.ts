@@ -22,8 +22,9 @@ export class PremiumRequiredError extends OrcaLayerError {
 /** The API key was rejected (HTTP 401 / 403). */
 export class AuthenticationError extends OrcaLayerError {
   readonly statusCode: number;
-  constructor(statusCode: number, detail = "", hint = "") {
-    super(`API key rejected (HTTP ${statusCode}).${detail ? ` Server said: ${detail}` : ""} Check your key at https://orcalayer.com/settings or get one at ${PRICING_URL}.${hint ? ` ${hint}` : ""}`);
+  constructor(statusCode: number, detail = "", hint = "", hadKey = true) {
+    super(`${hadKey ? `API key rejected (HTTP ${statusCode}).` : `This request needs a Premium API key (HTTP ${statusCode}).`}${detail ? ` Server said: ${detail.replace(/\.$/, "")}.` : ""}`
+      + `${hadKey ? " Check your key at https://orcalayer.com/settings or get" : " Get"} one at ${PRICING_URL}.${hint ? ` ${hint}` : ""}`);
     this.statusCode = statusCode;
   }
 }

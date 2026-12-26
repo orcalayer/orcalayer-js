@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- `copyCalculator(address, { budget, bet, ... })`: what a budget would have become copying a wallet with a fixed bet, 5 seconds, 1, 5 or 30 minutes behind it, fees included. Without a key for the last 90 days; with a Premium key since 3 June 2026, with the entry price, the price limit and the list of bets.
+- A request refused without a key now says that it needs one, and what the server said.
+
 ## 0.4.0
 
 - `walletChanges(wallets, { cursor })` (Premium): what up to 500 wallets traded since your last call, in one request. Send back the cursor of the last answer; nothing is skipped and nothing comes twice.
