@@ -17,6 +17,9 @@ export type MarketTeamWallet = S["MarketTeamWallet"];
 export type MarketTeamWalletNet = S["MarketTeamWalletNet"];
 export type WhaleAlertsResponse = S["WhaleAlertsResponse"];
 export type WhaleAlert = S["WhaleAlert"];
+export type WalletChangesResponse = S["WalletChangesResponse"];
+export type WalletChange = S["WalletChange"];
+export type WalletChangeTrade = S["WalletChangeTrade"];
 export type KeyUsage = S["KeyUsage"];
 export type KeyUsageError = S["KeyUsageError"];
 export type KeyUsageRequest = S["KeyUsageRequest"];
@@ -62,6 +65,17 @@ export interface BacktestParams extends BacktestFilter, RequestOptions {
   /** 1 to 1000, default 500 */
   limit?: number;
   offset?: number;
+}
+
+export interface WalletChangesParams extends RequestOptions {
+  /** The cursor of the last answer, unchanged; valid for 24 hours. Without it the feed starts from now */
+  cursor?: string;
+  /** Instead of a cursor: Unix seconds within the last 24 hours */
+  since?: number;
+  /** Leaves smaller trades out of `trades`; `changed` counts all of them. Default 0 */
+  minUsd?: number;
+  /** false: only which wallets changed. Default true */
+  trades?: boolean;
 }
 
 export interface UsageParams extends RequestOptions {

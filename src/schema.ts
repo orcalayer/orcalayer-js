@@ -678,6 +678,11 @@ export interface components {
             deadline: string;
             days: number;
             last_hour: string | null;
+            /** @description null while the series runs to the last hour; otherwise the last point and why it stopped */
+            series_ended: {
+                last_point: string | null;
+                reason: string;
+            } | null;
             usual_low: number | null;
             usual_high: number | null;
             history_days: number | null;
@@ -933,6 +938,64 @@ export interface components {
             v: number;
             data: components["schemas"]["TradeStats"];
         };
+        WalletChange: {
+            wallet: string;
+            trades: number;
+            buy_usd: number;
+            sell_usd: number;
+            markets: number;
+            /** @description Unix time */
+            last_trade_at: number;
+        };
+        WalletChangeTrade: {
+            id: string;
+            /** @description Unix time of the block */
+            timestamp: number;
+            wallet: string;
+            /** @description The sum of the wallet's own fills in one transaction, market, side and action */
+            trade: {
+                /** @enum {string} */
+                action: "BUY" | "SELL";
+                /** @enum {string|null} */
+                side: "YES" | "NO" | null;
+                outcome: string | null;
+                /** @description Average over the fills, 0 to 1 */
+                price: number;
+                usd_amount: number;
+                shares: number;
+                fee_usd: number;
+                fills: number;
+                tx_hash: string;
+            };
+            /** @description null for a combo and for a market not in our index yet */
+            market: {
+                id: string;
+                condition_id: string;
+                question: string | null;
+                slug: string;
+                event_slug: string;
+                category: string;
+            } | null;
+            asset_id: string;
+        };
+        WalletChangesResponse: {
+            /** @description Send it back unchanged with the next call; valid for 24 hours */
+            cursor: string;
+            /** @description true = more trades are waiting, ask again at once */
+            has_more: boolean;
+            /** @description Unix time of the newest recorded trade of the whole exchange */
+            data_through: number;
+            /** @description When it makes sense to ask again, seconds */
+            next_poll_s: number;
+            wallets_checked: number;
+            wallets_changed: number;
+            /** @description Wallets that traded, the last one to trade first; min_usd does not apply here */
+            changed: components["schemas"]["WalletChange"][];
+            /** @description Oldest first; absent with trades = false */
+            trades?: components["schemas"]["WalletChangeTrade"][];
+            /** @description Items of wallets that are not a wallet address */
+            ignored?: string[];
+        };
         WalletOverview: {
             profile: {
                 address: string;
@@ -1105,7 +1168,12 @@ export interface components {
             positions: components["schemas"]["Position"][];
             source: string;
             is_estimated: boolean;
+            /** @description Positions in this answer */
             count: number;
+            /** @description All open positions worth 10 cents or more; null when the wallet has more than were read for this page */
+            total?: number | null;
+            /** @description More positions after this page: ask again with offset */
+            has_more?: boolean;
         };
         WalletYear: {
             wallet: string;

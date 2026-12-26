@@ -8,7 +8,7 @@ const P = "/api/v2/price-prediction";
 const OPERATIONS = [
   ["/api/v2/whales/leaderboard", "get"], ["/api/v2/wallet/{address}/overview", "get"], ["/api/v2/wallet/{address}/year/2026", "get"], ["/api/v2/wallet/{address}/positions", "get"],
   ["/api/v2/markets/search", "get"], ["/api/v2/market/{market_id}", "get"], ["/api/v2/whale-alerts", "get"], [`${P}/levels`, "get"], [`${P}/levels/{market_id}/gap-history`, "get"],
-  ["/api/v2/whale/{address}/backtest", "get"], ["/api/v2/whales/backtest/batch", "post"], ["/api/v2/key/usage", "get"],
+  ["/api/v2/whale/{address}/backtest", "get"], ["/api/v2/whales/backtest/batch", "post"], ["/api/v2/key/usage", "get"], ["/api/v2/wallets/changes", "post"],
   [`${P}/chance`, "get"], [`${P}/level-hits`, "get"], [`${P}/race`, "get"], [`${P}/trades`, "post"], [`${P}/trades`, "get"], [`${P}/trades/stats`, "get"], [`${P}/trades/{trade_id}`, "delete"],
 ];
 const all = doc.components.schemas, keep = {};

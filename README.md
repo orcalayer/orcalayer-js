@@ -56,6 +56,7 @@ On Cloudflare Workers pass it from the bindings: `new OrcaLayer({ apiKey: env.OR
 | `markets({ q, category, minVolume, ... })` | Market search by text, slug or Polymarket URL | Public |
 | `market(id)` | One market: prices, Smart Money on each side, the largest holders | Public |
 | `whaleAlerts({ minutes, minUsd, ... })` | Recent trades by Smart Money wallets | Premium |
+| `walletChanges(wallets, { cursor })` | What up to 500 wallets traded since your last call, in one request | Premium |
 | `backtestBatch(addresses, { stakeUsd, ... })` | Resolved positions of up to 50 wallets in one call: totals by category and the result of copying them at an equal stake | Premium |
 | `backtest(address, { since, until, ... })` | One wallet's resolved positions, page by page | Premium |
 | `usage({ recent })` | Your API usage today against the limit, 30 days, errors with what to do | Any API key |

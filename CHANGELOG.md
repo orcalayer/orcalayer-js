@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- `walletChanges(wallets, { cursor })` (Premium): what up to 500 wallets traded since your last call, in one request. Send back the cursor of the last answer; nothing is skipped and nothing comes twice.
+
 ## 0.3.0
 
 - `usage({ recent })`: requests today against the daily limit, 30 days, the errors of the last 7 days with what to do about each. Needs an API key; the call itself is free. The same page for people: https://orcalayer.com/settings/developer

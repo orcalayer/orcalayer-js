@@ -1,6 +1,6 @@
 import { APIError, AuthenticationError, OrcaLayerError, PremiumRequiredError, RateLimitError, ServerError, WalletComputingError } from "./errors.js";
 import type {
-  BacktestBatchParams, BacktestBatchResponse, BacktestParams, KeyUsage, UsageParams, WhaleBacktest,
+  BacktestBatchParams, BacktestBatchResponse, BacktestParams, KeyUsage, UsageParams, WalletChangesParams, WalletChangesResponse, WhaleBacktest,
   LeaderboardParams, LeaderboardResponse, LevelHitsParams, LevelHitsResponse, MarketDetail, MarketSearchResponse, MarketsParams, MyTradesParams, MyTradesResponse, PriceChanceParams,
   PriceChanceResponse, PriceGapHistory, PriceGapHistoryParams, PriceLevelsParams, PriceLevelsResponse, RequestOptions, TargetVsStopParams, TargetVsStopResponse, TrackedTradeResponse,
   TrackTradeParams, TradeStatsResponse, WalletOverview, WalletOverviewParams, WalletPositions, WalletPositionsParams, WalletYear, WalletYearParams, WhaleAlertsParams, WhaleAlertsResponse,
@@ -261,6 +261,16 @@ export class OrcaLayer {
     return this.#write("POST", "whales/backtest/batch", {
       addresses, since, until, slug_prefix: slugPrefix, stake_usd: stakeUsd, slippage_cents: slippageCents, include_positions: includePositions, positions_limit: positionsLimit,
     }, { signal, timeoutMs });
+  }
+
+  /**
+   * What up to 500 wallets traded since your last call (Premium), instead of asking for their positions again. Send back `cursor` of the last answer; without it
+   * the feed starts from now, or from `since`. `has_more`: ask again at once, otherwise after `next_poll_s` seconds. Nothing is skipped and nothing comes twice.
+   * One call is one request of the limits. A cursor older than 24 hours is refused with HTTP 410: read the positions again and start without a cursor.
+   */
+  async walletChanges(wallets: readonly string[], params: WalletChangesParams = {}): Promise<WalletChangesResponse> {
+    const { cursor, since, minUsd, trades, ...o } = params;
+    return this.#write("POST", "wallets/changes", { wallets, cursor, since, min_usd: minUsd, trades }, o);
   }
 
   /**
