@@ -58,6 +58,7 @@ On Cloudflare Workers pass it from the bindings: `new OrcaLayer({ apiKey: env.OR
 | `whaleAlerts({ minutes, minUsd, ... })` | Recent trades by Smart Money wallets | Premium |
 | `backtestBatch(addresses, { stakeUsd, ... })` | Resolved positions of up to 50 wallets in one call: totals by category and the result of copying them at an equal stake | Premium |
 | `backtest(address, { since, until, ... })` | One wallet's resolved positions, page by page | Premium |
+| `usage({ recent })` | Your API usage today against the limit, 30 days, errors with what to do | Any API key |
 | `priceLevels({ asset, ladder, direction, sizeUsd, day })` | Bitcoin / Ethereum price levels: Polymarket next to options, the usual gap, the fill at your size | Premium |
 | `priceGapHistory(marketId, { days })` | Polymarket, options and the gap hour by hour, 30 days | Premium |
 | `priceChance({ type, deadline, asset, ... })` | Our own chance for one price question by Kalshi's or Polymarket's rules | Premium |

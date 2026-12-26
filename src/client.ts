@@ -1,6 +1,6 @@
 import { APIError, AuthenticationError, OrcaLayerError, PremiumRequiredError, RateLimitError, ServerError, WalletComputingError } from "./errors.js";
 import type {
-  BacktestBatchParams, BacktestBatchResponse, BacktestParams, WhaleBacktest,
+  BacktestBatchParams, BacktestBatchResponse, BacktestParams, KeyUsage, UsageParams, WhaleBacktest,
   LeaderboardParams, LeaderboardResponse, LevelHitsParams, LevelHitsResponse, MarketDetail, MarketSearchResponse, MarketsParams, MyTradesParams, MyTradesResponse, PriceChanceParams,
   PriceChanceResponse, PriceGapHistory, PriceGapHistoryParams, PriceLevelsParams, PriceLevelsResponse, RequestOptions, TargetVsStopParams, TargetVsStopResponse, TrackedTradeResponse,
   TrackTradeParams, TradeStatsResponse, WalletOverview, WalletOverviewParams, WalletPositions, WalletPositionsParams, WalletYear, WalletYearParams, WhaleAlertsParams, WhaleAlertsResponse,
@@ -261,6 +261,15 @@ export class OrcaLayer {
     return this.#write("POST", "whales/backtest/batch", {
       addresses, since, until, slug_prefix: slugPrefix, stake_usd: stakeUsd, slippage_cents: slippageCents, include_positions: includePositions, positions_limit: positionsLimit,
     }, { signal, timeoutMs });
+  }
+
+  /**
+   * What your account used (needs an API key): requests today against the daily limit and when it starts again, 30 days by day and by address, the errors of
+   * the last 7 days with what to do about each. Free: not counted on any limit, up to 60 a minute. Answers also when your plan has ended.
+   */
+  async usage(params: UsageParams = {}): Promise<KeyUsage> {
+    const { recent = 0, ...o } = params;
+    return this.#get("key/usage", { recent: recent || undefined }, { ...o, premiumOnly: true });
   }
 
   /** Every open Bitcoin / Ethereum price level on Polymarket next to the chance implied by options (Premium). */

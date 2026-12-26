@@ -187,6 +187,15 @@ test("one version everywhere", async () => {
   assert.equal(calls[0].headers["User-Agent"], `orcalayer-js/${VERSION} my-bot/1`);
 });
 
+test("usage: with the key, without one an error; recent only when asked", async () => {
+  const { ol, calls } = client([res(200, { today: {} }), res(200, { today: {} })], { apiKey: KEY });
+  await ol.usage();
+  await ol.usage({ recent: 20 });
+  assert.ok(calls[0].url.endsWith("/api/public/v1/key/usage"), calls[0].url);
+  assert.ok(calls[1].url.endsWith("/api/public/v1/key/usage?recent=20"), calls[1].url);
+  await assert.rejects(client([]).ol.usage(), PremiumRequiredError);
+});
+
 test("backtestBatch: the body in the API's names, never retried; backtest: a Premium GET", async () => {
   const { ol, calls } = client([res(200, { results: [] }), res(429, { error: "Not enough requests left today for this batch" }, { "Retry-After": "5" }), res(200, { positions: [] })], { apiKey: KEY });
   await ol.backtestBatch(["0xa", "0xb"], { since: "2026-06-01", slugPrefix: "mlb-", stakeUsd: 25, includePositions: true });

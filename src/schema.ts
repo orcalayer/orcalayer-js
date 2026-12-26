@@ -99,6 +99,69 @@ export interface components {
             first_trade_ts: number;
             end_date: string;
         };
+        KeyUsage: {
+            plan: string;
+            today: {
+                /** @description Counted since 00:00 UTC: the same counter that answers 429 */
+                requests: number;
+                /** @description null = no daily limit */
+                limit: number | null;
+                remaining: number | null;
+                resets_at: string;
+                resets_in_seconds: number;
+            };
+            /** @description For all keys of the account together */
+            limit_per_minute: number;
+            /** @description The last 30 days, UTC, the oldest first */
+            days: {
+                date: string;
+                requests: number;
+                errors: number;
+            }[];
+            /** @description 30 days, the most used first */
+            endpoints: {
+                path: string;
+                requests: number;
+                errors: number;
+            }[];
+            /** @description The last 7 days, the most frequent first */
+            errors: components["schemas"]["KeyUsageError"][];
+            /** @description Not for tokens of connected applications */
+            keys?: {
+                id: number | null;
+                name: string;
+                prefix: string | null;
+                active: boolean;
+                today: number;
+                last_30_days: number;
+            }[];
+            /** @description Only with recent=N, newest first */
+            recent?: components["schemas"]["KeyUsageRequest"][];
+            how_counted: string;
+            as_of: string;
+        };
+        KeyUsageError: {
+            status: number;
+            /** @description Which limit or gate refused: minute, day, plan, weather-ticks-day, batch-running ... (also in the header X-RateLimit-Scope) */
+            limit: string | null;
+            reason: string;
+            count: number;
+            last_at: string;
+            /** @description The last address called, without the key */
+            example: string | null;
+            /** @description What the answer said */
+            message: string | null;
+            what_to_do: string;
+        };
+        KeyUsageRequest: {
+            at: string;
+            method: string;
+            path: string;
+            status: number;
+            ms: number | null;
+            key_id: number;
+            limit: string | null;
+        };
         LeaderboardResponse: {
             whales: components["schemas"]["LeaderboardWallet"][];
             total: number;

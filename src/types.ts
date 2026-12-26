@@ -17,6 +17,9 @@ export type MarketTeamWallet = S["MarketTeamWallet"];
 export type MarketTeamWalletNet = S["MarketTeamWalletNet"];
 export type WhaleAlertsResponse = S["WhaleAlertsResponse"];
 export type WhaleAlert = S["WhaleAlert"];
+export type KeyUsage = S["KeyUsage"];
+export type KeyUsageError = S["KeyUsageError"];
+export type KeyUsageRequest = S["KeyUsageRequest"];
 export type WhaleBacktest = S["WhaleBacktest"];
 export type BacktestPosition = S["BacktestPosition"];
 export type BacktestBatchResponse = S["BacktestBatchResponse"];
@@ -59,6 +62,11 @@ export interface BacktestParams extends BacktestFilter, RequestOptions {
   /** 1 to 1000, default 500 */
   limit?: number;
   offset?: number;
+}
+
+export interface UsageParams extends RequestOptions {
+  /** Also return the last N requests, 0 to 100. Default 0 */
+  recent?: number;
 }
 
 export interface BacktestBatchParams extends BacktestFilter, RequestOptions {
