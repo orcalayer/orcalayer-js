@@ -192,11 +192,11 @@ test("copyCalculator: the API's names, defaults left out, with and without a key
   await free.ol.copyCalculator("0xa");
   await assert.rejects(client([res(403, { detail: { error: "Free covers the last 90 days", code: "pro_dates" } })]).ol.copyCalculator("0xa", { since: "2026-06-03" }),
     (e) => e instanceof AuthenticationError && /needs a Premium API key \(HTTP 403\)\. Server said: Free covers the last 90 days\./.test(e.message));
-  await paid.ol.copyCalculator("0xa", { budget: 500, bet: 10, since: "2026-06-03", until: "2026-07-01", way: "hand", category: ["ESPORTS", "SPORTS"], capCents: 5, priceMin: 20, priceMax: 80, minUsd: 100, rows: true });
+  await paid.ol.copyCalculator("0xa", { budget: 500, bet: 10, since: "2026-06-03", until: "2026-07-01", way: "hand", category: ["ESPORTS", "SPORTS"], capCents: 5, priceMin: 20, priceMax: 80, minUsd: 100, rows: true, hold: true });
   assert.ok(free.calls[0].url.endsWith("/api/v2/wallet/0xa/copy-calculator?budget=1000&bet=50&way=bot"), free.calls[0].url);
   assert.ok(paid.calls[0].url.includes("/api/public/v1/wallet/0xa/copy-calculator?"), paid.calls[0].url);
   assert.deepEqual(Object.fromEntries(new URL(paid.calls[0].url).searchParams), {
-    budget: "500", bet: "10", from: "2026-06-03", to: "2026-07-01", way: "hand", category: "ESPORTS,SPORTS", cap: "5", price_min: "20", price_max: "80", min_usd: "100", rows: "true",
+    budget: "500", bet: "10", from: "2026-06-03", to: "2026-07-01", way: "hand", category: "ESPORTS,SPORTS", cap: "5", price_min: "20", price_max: "80", min_usd: "100", rows: "true", hold: "true",
   });
 });
 

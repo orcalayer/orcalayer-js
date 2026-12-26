@@ -105,13 +105,14 @@ export interface components {
             slug: string | null;
             /** @enum {string} */
             side: "token1" | "token2";
-            /** @description The wallet's first buy, Unix time */
+            /** @description The wallet's purchase that was followed, Unix time */
             time: number;
+            /** @description Its price */
             wallet_price: number;
             /** @description null when nobody traded */
             your_price: number | null;
             /** @enum {string} */
-            status: "bought" | "too_dear" | "too_cheap" | "no_trade" | "too_late" | "no_money";
+            status: "bought" | "too_dear" | "too_cheap" | "too_small" | "no_trade" | "too_late" | "no_money";
             /** @description null when not bought or nothing is sold yet */
             pnl: number | null;
             /** @description Unix time */
@@ -135,6 +136,10 @@ export interface components {
             cap_cents: number;
             /** @description null = all of them */
             category: string[] | null;
+            /** @description Bought only when the wallet's purchases in the market had reached this sum; null = after its first purchase */
+            min_usd?: number | null;
+            /** @description true = held to the settlement, the wallet's sales are not repeated */
+            hold?: boolean;
             /**
              * @description ok = there is a result. few = under `needed` settled bets, maker = a market maker, many and too_many = more trades or bets than we count, busy = ask again in a minute; then result, own, ways and chart are absent
              * @enum {string}
@@ -146,6 +151,12 @@ export interface components {
             needed?: number;
             /** @description The same without your filters */
             all_opened?: number;
+            /** @description What the wallet put into a market in all, USD, over the bets of the period and the category */
+            bet_sizes?: {
+                min: number;
+                median: number;
+                max: number;
+            } | null;
             /** @description Categories with 10 bets or more */
             categories?: {
                 code: string;
@@ -186,6 +197,8 @@ export interface components {
             too_dear: number;
             /** @description Under 2 cents, or under half of the wallet's price */
             too_cheap: number;
+            /** @description Under the exchange's minimum of 5 shares */
+            too_small: number;
             /** @description Nobody traded for 6 hours */
             no_trade: number;
             /** @description The round was over */

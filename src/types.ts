@@ -99,8 +99,10 @@ export interface CopyCalculatorParams extends RequestOptions {
   /** The wallet's entry price, cents (Premium) */
   priceMin?: number;
   priceMax?: number;
-  /** Only bets the wallet put at least this much into, USD (Premium) */
+  /** Buy only when the wallet's purchases in a market have reached this sum, at the price after that purchase, USD (Premium) */
   minUsd?: number;
+  /** Keep every bet to the settlement instead of selling when the wallet sells */
+  hold?: boolean;
   /** Also return every bet with what happened to it (Premium) */
   rows?: boolean;
 }

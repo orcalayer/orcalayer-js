@@ -232,10 +232,10 @@ export class OrcaLayer {
    * Premium. Read `status` first: only "ok" has `result`, `own`, `ways` and `chart`. Past results do not predict the next period.
    */
   copyCalculator(address: string, params: CopyCalculatorParams = {}): Promise<CopyCalculator> {
-    const { budget = 1000, bet = 50, since, until, way = "bot", category, capCents = 2, priceMin, priceMax, minUsd, rows, ...o } = params;
+    const { budget = 1000, bet = 50, since, until, way = "bot", category, capCents = 2, priceMin, priceMax, minUsd, rows, hold, ...o } = params;
     return this.#get(`wallet/${seg(address)}/copy-calculator`, {
       budget, bet, from: since, to: until, way, category: typeof category === "string" ? category : category?.join(","), cap: capCents === 2 ? undefined : capCents,
-      price_min: priceMin, price_max: priceMax, min_usd: minUsd, rows: rows || undefined,
+      price_min: priceMin, price_max: priceMax, min_usd: minUsd, rows: rows || undefined, hold: hold || undefined,
     }, o);
   }
 
