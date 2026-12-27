@@ -1163,8 +1163,12 @@ export interface components {
                 market_losses: number;
                 unrealized_pnl: number | null;
                 pnl_24h: number | null;
+                /** @description Realized P&L of the 7 full UTC days ending on pnl_day, after fees; open positions not included */
                 pnl_7d: number | null;
+                /** @description Realized P&L of the last full UTC day (pnl_day), not of the last 24 hours */
                 pnl_24h_realized?: number | null;
+                /** @description The last full UTC day the two numbers cover */
+                pnl_day?: string | null;
                 trades_24h: number;
                 unrealized_pnl_pending: boolean;
                 unrealized_pnl_complete?: boolean;

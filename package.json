@@ -1,6 +1,6 @@
 {
   "name": "orcalayer",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "TypeScript client for the OrcaLayer Polymarket smart money and whale analytics API",
   "keywords": [
     "polymarket",

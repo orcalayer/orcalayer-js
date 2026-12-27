@@ -29,12 +29,12 @@ export class AuthenticationError extends OrcaLayerError {
   }
 }
 
-/** An unhandled 4xx, or a body that is not JSON. */
+/** The API refused the request (400, 404, 410, 422 ...), or its body is not JSON. The message has the server's words. */
 export class APIError extends OrcaLayerError {
   readonly statusCode: number;
   readonly body: string;
-  constructor(statusCode: number, body = "", note = "") {
-    super(`Unexpected OrcaLayer API response (HTTP ${statusCode}).${note ? ` ${note}` : ""}${body ? ` Body: ${body.slice(0, 200)}` : ""}`);
+  constructor(statusCode: number, body = "", note = "", said = "") {
+    super(said ? `OrcaLayer API: ${said.slice(0, 400)} (HTTP ${statusCode})` : `Unexpected OrcaLayer API response (HTTP ${statusCode}).${note ? ` ${note}` : ""}${body ? ` Body: ${body.slice(0, 200)}` : ""}`);
     this.statusCode = statusCode;
     this.body = body;
   }

@@ -53,6 +53,8 @@ export function retryAfterSeconds(raw: string | null, now: number = Date.now()):
 function detail(body: string): string {
   try {
     const j = JSON.parse(body) as { error?: unknown; detail?: unknown } | null;
+    // wrong parameters: [{ loc: ["query", "deadline"], msg: "Field required" }]
+    if (!j?.error && Array.isArray(j?.detail)) return (j.detail as { loc: unknown[]; msg: string }[]).slice(0, 5).map((e) => `${e.loc.slice(1).join(".")}: ${e.msg}`).join("; ");
     const d = j?.error ?? (typeof j?.detail === "object" && j.detail ? (j.detail as { error?: unknown }).error : j?.detail);
     return typeof d === "string" ? d : "";
   } catch {
@@ -178,7 +180,7 @@ export class OrcaLayer {
       } else if (status >= 500) {
         throw new ServerError(status, text);
       } else if (status >= 400) {
-        throw new APIError(status, text);
+        throw new APIError(status, text, "", detail(text));
       } else {
         return this.#json<T>(status, text);
       }
@@ -192,7 +194,7 @@ export class OrcaLayer {
     if (status === 429) throw new RateLimitError(retryAfter, detail(text));
     if (status === 401 || status === 403) throw new AuthenticationError(status, detail(text));
     if (status >= 500) throw new ServerError(status, text);
-    if (status >= 400) throw new APIError(status, text);
+    if (status >= 400) throw new APIError(status, text, "", detail(text));
     return this.#json<T>(status, text);
   }
 

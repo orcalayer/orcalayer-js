@@ -79,6 +79,18 @@ test("404 keeps the body", async () => {
   const { ol } = client([res(404, { detail: "no such market" })]);
   await assert.rejects(ol.market("nope"), (e) => e instanceof APIError && e.statusCode === 404 && e.body.includes("no such market"));
 });
+test("the error says what the server said", async () => {
+  for (const [status, body, said] of [
+    [404, { detail: "unknown city: atlantis" }, "OrcaLayer API: unknown city: atlantis (HTTP 404)"],
+    [400, { detail: { error: "Per bet: from $1", code: "bet" } }, "OrcaLayer API: Per bet: from $1 (HTTP 400)"],
+    [404, { error: "Endpoint not available in public API", path: "x" }, "OrcaLayer API: Endpoint not available in public API (HTTP 404)"],
+    [422, { detail: [{ loc: ["query", "type"], msg: "Field required" }, { loc: ["query", "deadline"], msg: "Field required" }] }, "OrcaLayer API: type: Field required; deadline: Field required (HTTP 422)"],
+    [418, { weird: 1 }, 'Unexpected OrcaLayer API response (HTTP 418). Body: {"weird":1}'],
+  ]) {
+    const { ol } = client([res(status, body)]);
+    await assert.rejects(ol.markets(), (e) => e instanceof APIError && e.message === said && e.body.length > 0);
+  }
+});
 test("200 that is not JSON", async () => {
   const { ol } = client([res(200, "<html>")]);
   await assert.rejects(ol.markets(), (e) => e instanceof APIError && /not valid JSON/.test(e.message));
