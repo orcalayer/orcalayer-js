@@ -129,6 +129,7 @@ An aborted `signal` rejects with the signal's own reason.
 
 - Python: [`pip install orcalayer`](https://github.com/orcalayer/orcalayer-python)
 - MCP server for Claude, Codex, Cursor and VS Code: [orcalayer.com/docs/mcp](https://orcalayer.com/docs/mcp)
+- [polymarket-copy-bot](https://github.com/orcalayer/polymarket-copy-bot): follows one wallet live, on paper only
 
 ## License
 
