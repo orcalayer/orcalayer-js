@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- `smartHistory(wallets, { date })` (Premium): on which days up to 500 wallets were on the Smart Money list, day by day since 2026-09-27, and with a date whether each of them was on it that day. For backtests: today's list is made of wallets that have won since.
+
 ## 0.5.2
 
 - A refused request says why in the server's words: `OrcaLayer API: Per bet: from $1 (HTTP 400)` instead of "Unexpected OrcaLayer API response" and a piece of JSON. The error classes, `statusCode` and `body` are the same.

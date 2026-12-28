@@ -914,6 +914,39 @@ export interface components {
             levels: components["schemas"]["PriceLevel"][];
             note: string;
         };
+        SmartHistoryResponse: {
+            /** @description The list is kept since this day */
+            first_day: string;
+            last_day: string;
+            /** @description The day asked about */
+            date: string | null;
+            wallets_checked: number;
+            /** @description How many of them were on the list that day; only with date */
+            smart_on_date?: number;
+            wallets: components["schemas"]["SmartHistoryWallet"][];
+            /** @description Days the list was recalculated: thousands of wallets came or left at once */
+            big_changes: {
+                date: string;
+                came: number;
+                left: number;
+            }[];
+            /** @description Items of wallets that are not a wallet address */
+            ignored?: string[];
+        };
+        SmartHistoryWallet: {
+            wallet: string;
+            /** @description Only with date */
+            smart_on_date?: boolean;
+            days_smart: number;
+            /** @description Oldest first; empty = never on the list since first_day */
+            periods: {
+                from: string;
+                /** @description Last day on the list; null = still there */
+                to: string | null;
+                /** @description Already on the list on the first day kept */
+                or_earlier?: boolean;
+            }[];
+        };
         TargetVsStop: {
             /** @enum {string} */
             asset: "BTC" | "ETH";

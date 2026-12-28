@@ -20,6 +20,8 @@ export type WhaleAlert = S["WhaleAlert"];
 export type WalletChangesResponse = S["WalletChangesResponse"];
 export type WalletChange = S["WalletChange"];
 export type WalletChangeTrade = S["WalletChangeTrade"];
+export type SmartHistoryResponse = S["SmartHistoryResponse"];
+export type SmartHistoryWallet = S["SmartHistoryWallet"];
 export type CopyCalculator = S["CopyCalculator"];
 export type CopyResult = S["CopyResult"];
 export type CopyWay = S["CopyWay"];
@@ -80,6 +82,11 @@ export interface WalletChangesParams extends RequestOptions {
   minUsd?: number;
   /** false: only which wallets changed. Default true */
   trades?: boolean;
+}
+
+export interface SmartHistoryParams extends RequestOptions {
+  /** A day as YYYY-MM-DD, from 2026-09-27 on: every wallet also gets `smart_on_date`, was it on the list early that day (UTC) */
+  date?: string;
 }
 
 export interface CopyCalculatorParams extends RequestOptions {

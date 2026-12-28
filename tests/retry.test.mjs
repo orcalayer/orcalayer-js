@@ -232,6 +232,17 @@ test("walletChanges: the body in the API's names, never retried, 410 for an old 
   await assert.rejects(client([]).ol.walletChanges(["0xa"]), PremiumRequiredError);
 });
 
+test("smartHistory: the body, the date only when given, a Premium method", async () => {
+  const { ol, calls } = client([res(200, { wallets: [] }), res(200, { wallets: [] }), res(400, { error: "date: a day as YYYY-MM-DD" })], { apiKey: KEY });
+  await ol.smartHistory(["0xa"]);
+  await ol.smartHistory(["0xa", "0xb"], { date: "2026-11-01" });
+  assert.ok(calls[0].url.endsWith("/api/public/v1/wallets/smart-history"), calls[0].url);
+  assert.deepEqual(JSON.parse(calls[0].body), { wallets: ["0xa"] });
+  assert.deepEqual(JSON.parse(calls[1].body), { wallets: ["0xa", "0xb"], date: "2026-11-01" });
+  await assert.rejects(ol.smartHistory(["0xa"], { date: "01.11.2026" }), (e) => e instanceof APIError && e.statusCode === 400);
+  await assert.rejects(client([]).ol.smartHistory(["0xa"]), PremiumRequiredError);
+});
+
 test("backtestBatch: the body in the API's names, never retried; backtest: a Premium GET", async () => {
   const { ol, calls } = client([res(200, { results: [] }), res(429, { error: "Not enough requests left today for this batch" }, { "Retry-After": "5" }), res(200, { positions: [] })], { apiKey: KEY });
   await ol.backtestBatch(["0xa", "0xb"], { since: "2026-06-01", slugPrefix: "mlb-", stakeUsd: 25, includePositions: true });

@@ -1,6 +1,6 @@
 import { APIError, AuthenticationError, OrcaLayerError, PremiumRequiredError, RateLimitError, ServerError, WalletComputingError } from "./errors.js";
 import type {
-  BacktestBatchParams, BacktestBatchResponse, BacktestParams, CopyCalculator, CopyCalculatorParams, KeyUsage, UsageParams, WalletChangesParams, WalletChangesResponse, WhaleBacktest,
+  BacktestBatchParams, BacktestBatchResponse, BacktestParams, CopyCalculator, CopyCalculatorParams, KeyUsage, UsageParams, WalletChangesParams, WalletChangesResponse, SmartHistoryParams, SmartHistoryResponse, WhaleBacktest,
   LeaderboardParams, LeaderboardResponse, LevelHitsParams, LevelHitsResponse, MarketDetail, MarketSearchResponse, MarketsParams, MyTradesParams, MyTradesResponse, PriceChanceParams,
   PriceChanceResponse, PriceGapHistory, PriceGapHistoryParams, PriceLevelsParams, PriceLevelsResponse, RequestOptions, TargetVsStopParams, TargetVsStopResponse, TrackedTradeResponse,
   TrackTradeParams, TradeStatsResponse, WalletOverview, WalletOverviewParams, WalletPositions, WalletPositionsParams, WalletYear, WalletYearParams, WhaleAlertsParams, WhaleAlertsResponse,
@@ -287,6 +287,16 @@ export class OrcaLayer {
   async walletChanges(wallets: readonly string[], params: WalletChangesParams = {}): Promise<WalletChangesResponse> {
     const { cursor, since, minUsd, trades, ...o } = params;
     return this.#write("POST", "wallets/changes", { wallets, cursor, since, min_usd: minUsd, trades }, o);
+  }
+
+  /**
+   * On which days up to 500 wallets were on the Smart Money list, since 2026-09-27 (Premium). For backtests: today's list is made of wallets that have won since,
+   * so it should not pick the wallets of a past day. `periods`: the days from and to, both included; `to` null = still on the list. With `date` every wallet also
+   * gets `smart_on_date`. `big_changes`: the days when the list was recalculated, not trading. One call is one request of the limits.
+   */
+  async smartHistory(wallets: readonly string[], params: SmartHistoryParams = {}): Promise<SmartHistoryResponse> {
+    const { date, ...o } = params;
+    return this.#write("POST", "wallets/smart-history", { wallets, date }, o);
   }
 
   /**
